@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   var attempts = 0;
-  var maxAttempts = 20;
+  var maxAttempts = 60;
   var retryDelay = 300;
 
   function initChristmasWheel() {
@@ -23,7 +23,6 @@
       return;
     }
     if (hero.getAttribute('data-stg-initialized') === 'true') return;
-    hero.setAttribute('data-stg-initialized', 'true');
 
     // Vastgelegde uitkomst uit het gebruikersveld, geen trekking in JavaScript.
     // Met de pijl bovenaan is de uitlijning op desktop en mobiel hetzelfde.
@@ -61,9 +60,14 @@
     var homeUrl = 'https://www.my-stglions.nl/';
     var voucherUrl = 'https://www.my-stglions.nl/Voucher/';
     if (unresolved(prize.textContent || '')) {
-      note.textContent = 'Het kerstrad is momenteel niet beschikbaar. Probeer het later opnieuw.';
+      if (++attempts < maxAttempts) {
+        setTimeout(initChristmasWheel, retryDelay);
+      } else {
+        note.textContent = 'Het kerstrad is momenteel niet beschikbaar. Probeer het later opnieuw.';
+      }
       return;
     }
+    hero.setAttribute('data-stg-initialized', 'true');
 
     start.disabled = false;
     note.textContent = 'Klik en ontdek jouw kerstverrassing.';
@@ -118,5 +122,9 @@
     });
   }
 
-  initChristmasWheel();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initChristmasWheel);
+  } else {
+    initChristmasWheel();
+  }
 })();

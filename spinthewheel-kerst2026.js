@@ -57,8 +57,9 @@
       setTimeout(function () { confetti.innerHTML = ''; }, 6700);
     }
 
-    var homeUrl = 'https://www.my-stglions.nl/';
-    var voucherUrl = 'https://www.my-stglions.nl/Voucher/';
+    var isBelgium = /(^|\.)my-stglions\.be$/i.test(window.location.hostname);
+    var homeUrl = isBelgium ? 'https://www.my-stglions.be/Content/homepage/' : 'https://www.my-stglions.nl/';
+    var voucherUrl = '/Voucher/';
     if (unresolved(prize.textContent || '')) {
       if (++attempts < maxAttempts) {
         setTimeout(initChristmasWheel, retryDelay);
